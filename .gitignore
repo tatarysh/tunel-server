@@ -1,0 +1,35 @@
+# Binaries for programs and plugins
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Test binary, generated with `go test -c`
+*.test
+
+# Output of the go toolchain
+# https://github.com/golang/go/wiki/GcToolchainTraces
+*.out
+
+# Debugging files
+*.prof
+
+# Dependency directories (remove the 'vendor' directory if you're using Go modules)
+# vendor/
+
+# Go workspace file
+go.work
+
+# Local development environment files
+.env
+
+# Docker-related ignores
+# Ignore the actual binary created by the Dockerfile
+tunel-server
+
+# Ignore Caddy data and config volumes
+caddy_data/
+caddy_config/
+
+# Logs
+*.log

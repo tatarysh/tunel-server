@@ -1,0 +1,40 @@
+
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tunel-server-app
+    restart: unless-stopped
+    networks:
+      - tunel-net
+    environment:
+      - TUNEL_SERVER_HOST=my-host.com
+      - TUNEL_RELAY_SUBDOMAIN=relay
+      - TUNEL_API_SUBDOMAIN=api
+    # Ports are not exposed externally; Caddy acts as the single entry point
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: tunel-server-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # Wymagane dla HTTP/3
+      - "2019:2019" # Port administracyjny Caddy
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - tunel-net
+
+networks:
+  tunel-net:
+
+volumes:
+  caddy_data:
+  caddy_config:

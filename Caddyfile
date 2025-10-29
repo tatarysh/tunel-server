@@ -1,0 +1,44 @@
+
+{
+    # Włącz On-Demand TLS, aby Caddy mógł generować certyfikaty dla subdomen na żądanie
+    on_demand_tls {
+        ask http://localhost:2019/ask
+    }
+}
+
+# Główna domena i subdomeny, które mają być obsługiwane
+*.my-host.com, my-host.com {
+    tls {
+        on_demand
+    }
+
+    # --- Routing dla API rejestracji ---
+    @api host api.my-host.com
+    handle @api {
+        reverse_proxy app:8080
+    }
+
+    # --- Routing dla serwera Relay (WebSocket) ---
+    @relay host relay.my-host.com
+    handle @relay {
+        reverse_proxy app:9090
+    }
+
+    # --- Routing dla tuneli klientów (wszystkie inne subdomeny) ---
+    @tunnels host *.my-host.com
+    handle @tunnels {
+        reverse_proxy app:8081
+    }
+
+    # --- Domyślna obsługa dla domeny głównej ---
+    handle {
+        respond "Welcome to Tunel Server" 200
+    }
+}
+
+# Serwer administracyjny Caddy do obsługi On-Demand TLS
+:2019 {
+    respond /ask?domain=*.my-host.com 200
+    respond /ask?domain=my-host.com 200
+    respond 403
+}
